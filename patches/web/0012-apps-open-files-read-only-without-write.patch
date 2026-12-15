@@ -1,9 +1,9 @@
 diff --git a/packages/web-pkg/src/components/AppTemplates/AppWrapper.vue b/packages/web-pkg/src/components/AppTemplates/AppWrapper.vue
-index cb429e8..8111f36 100644
+index 8bd758d..d4ec61b 100644
 --- a/packages/web-pkg/src/components/AppTemplates/AppWrapper.vue
 +++ b/packages/web-pkg/src/components/AppTemplates/AppWrapper.vue
-@@ -84,7 +84,7 @@ import {
-   isProjectSpaceResource,
+@@ -86,7 +86,7 @@ import {
+   isPublicSpaceResource,
    isShareSpaceResource
  } from '@opencloud-eu/web-client'
 -import { DavPermission } from '@opencloud-eu/web-client/webdav'
@@ -11,7 +11,7 @@ index cb429e8..8111f36 100644
  import { HttpError } from '@opencloud-eu/web-client'
  import { dirname } from 'path'
  import { useFileActionsOpenWithApp } from '../../composables'
-@@ -359,9 +359,8 @@ const loadFileTask = useTask(function* (signal) {
+@@ -386,9 +386,8 @@ const loadFileTask = useTask(function* (signal) {
        return
      }
  
