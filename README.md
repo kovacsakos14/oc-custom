@@ -2,7 +2,7 @@
 
 [OpenCloud](https://github.com/opencloud-eu/opencloud) with a few small patches, built as a drop-in replacement for the official image. This is an unofficial build, not made or supported by OpenCloud GmbH.
 
-Based on OpenCloud **7.2.4** (reva v2.46.8, web v7.1.5); see `versions.env`. Image: `ghcr.io/kovacsakos14/oc-custom:7.2.4-<build>`.
+Based on OpenCloud **7.2.7** (reva v2.46.11, web v7.1.8); see `versions.env`. Image: `ghcr.io/kovacsakos14/oc-custom:7.2.7-<build>`.
 
 The aim is a plain file server: shared folders first, nothing on screen that isn't used. From 7.2.4-6 the file-server changes apply to **two user types of our own, Client and Employee**, and to **a share role of our own, "Can't delete"**. Upstream's types (Admin, Space Admin, User, User Light) and share roles behave as upstream ships them.
 
@@ -72,7 +72,7 @@ Built into the image (from 7.2.4-6): no settings file and no environment variabl
 
 **Defaults in the image** (from 7.2.4-6; a compose file can override them): `FRONTEND_DISABLE_RADICALE=true` (no Calendar in the app menu: without a CalDAV server it leads nowhere), `FRONTEND_CONFIGURABLE_NOTIFICATIONS=true` (the per-event notification table in Preferences) and, from 7.2.4-8, `WEB_OPTION_DISABLE_FEEDBACK_LINK=true` (no "Give feedback" button in the top bar: it asks users for ideas on OpenCloud's own survey site).
 
-Everything else is upstream's: the image is the official one with only `/usr/bin/opencloud` replaced, built from the same sources and with the same toolchain and target. `opencloud version` and `status.php` report `7.2.4+custom.<build>`.
+Everything else is upstream's: the image is the official one with only `/usr/bin/opencloud` replaced, built from the same sources and with the same toolchain and target. `opencloud version` and `status.php` report `7.2.7+custom.<build>`.
 
 ## Deploying
 **A complete server behind SWAG, optionally with sign-in with 2FA (Authelia):** the [`deploy/`](deploy/) folder (compose files, Authelia's config, the SWAG site, `setup.sh` and `users.sh`). Its [README](deploy/README.md) walks through setting it up, users, 2FA, backups and updates.
@@ -83,7 +83,7 @@ Everything else is upstream's: the image is the official one with only `/usr/bin
 ```yaml
 services:
   opencloud:
-    image: ghcr.io/kovacsakos14/oc-custom:7.2.4-15   # was: opencloudeu/opencloud:7.2.4
+    image: ghcr.io/kovacsakos14/oc-custom:7.2.7-1   # was: opencloudeu/opencloud:7.2.7
     volumes:
       - ./config:/etc/opencloud
       - ./data:/var/lib/opencloud
@@ -94,6 +94,7 @@ services:
 - **Update or roll back** by changing the tag, then `docker compose pull && docker compose up -d`.
 - **Tags never change** once published: `7.2.4-1`, `7.2.4-2`, … each mean one build. There's no `latest`, so a server only changes when you change its tag. For extra certainty, pin the digest as well (`…:7.2.4-1@sha256:…`).
 - **The image is public,** so servers pull it without logging in. It holds nothing secret: config and branding stay on each server.
+- **From 7.2.4-15 to 7.2.7-1:** change the tag; nothing else changes on its own. It brings OpenCloud's security releases 7.2.5 to 7.2.7; our own changes are the same.
 - **From 7.2.4-14 to 7.2.4-15:** change the tag. The management API no longer ships in the image: with [`deploy/`](deploy/README.md#the-management-api-optional-from-724-9), `MANAGE_API_IMAGE` names the API's own image and `compose.manage.yaml` needs it (its program is copied from that image into the oc-custom image's API container on every `docker compose up -d`). `users.sh` and `setup.sh` now hash Authelia passwords with Authelia's own CLI (in the running Authelia, else in `OC_IMAGE`), typing the password at its prompt through `script` (util-linux) on the host, so it stays off command lines and no API image is needed for it; the image loses the API build's ~9 MB.
 - **From 7.2.4-13 to 7.2.4-14:** change the tag. Clients and Employees can no longer decline, hide or stop syncing a share (a phone app's Decline now shows an error); a share one of them declined before stays declined until they accept it ("Enable sync" in the web, Accept in the phone apps). A "Can't delete" upload of a file's own content is recognised only by its SHA-1 (OpenCloud's apps send that).
 - **From 7.2.4-12 to 7.2.4-13:** change the tag. A "Can't delete" upload that was started over an empty file (or with the same content) is refused when it finishes if the file changed meanwhile (412). With [`deploy/`](deploy/README.md), take its new files: `users.sh` now makes Authelia's password hashes with this image (`OC_IMAGE` must be 7.2.4-13 or later), so the password is never on a command line; the management API's `compose.manage.yaml` believes the client address only from SWAG (`SWAG_CONTAINER` in `.env` when SWAG's container isn't called `swag`).
@@ -154,7 +155,7 @@ OpenCloud merges `themes/_branding/theme.json` over its own theme on every reque
 
 ## Building
 The build needs more memory than a small VM has (the Go link step alone takes several GB), so it runs in **GitHub Actions** (`.github/workflows/build.yml`):
-- **A tag `v7.2.4-<build>`** builds, smoke-tests and publishes `:7.2.4-<build>`, then creates a GitHub release for the tag (the image name, then the PRs merged since the last release). The tag must match `OC_VERSION` and `BUILD` in `versions.env`, and an existing image tag is never overwritten. A failed build creates no release.
+- **A tag `v7.2.7-<build>`** builds, smoke-tests and publishes `:7.2.7-<build>`, then creates a GitHub release for the tag (the image name, then the PRs merged since the last release). The tag must match `OC_VERSION` and `BUILD` in `versions.env`, and an existing image tag is never overwritten. A failed build creates no release.
 - **A manual run** (Actions → Build → Run workflow) publishes `:test-<commit>` for trying a build before tagging it.
 
 `scripts/build-native` is what CI runs, and it works on any machine with Docker and about 8 GB of RAM:
@@ -190,7 +191,7 @@ If a patch stops applying to our line, it opens an issue.
 
 Branding folders carry over; check the release notes for changes to the theme.
 
-**For a fix to the patches on the same OpenCloud version,** raise `BUILD` and tag `v7.2.4-<BUILD>`.
+**For a fix to the patches on the same OpenCloud version,** raise `BUILD` and tag `v7.2.7-<BUILD>`.
 
 **Upstream's unit tests:** the table patch doesn't update upstream's snapshot tests that record the default view (AppBar, Projects, trash Overview, admin Users and Spaces), so those would fail in upstream's test suite. The build doesn't run them.
 
@@ -246,12 +247,12 @@ Builds are tested in a separate OpenCloud test environment (Docker Compose, not 
 - the branding on the sign-in page and in the web UI;
 - the test environment's end-to-end tests (migration, user and share management).
 
-**Upstream compatibility** (`scripts/compat`, 2026-10-26):
+**Upstream compatibility** (`scripts/compat`, 2026-12-15):
 
 | OpenCloud | Patches |
 |---|---|
-| 7.2.4, stable-7.2 (the coming 7.2.5) | All apply |
-| 8.1.0 (rolling) | Server, reva, `web/0001`, `0002`, `0008`, `0011` and `0012` apply; `web/0003`–`0007`, `0009` and `0010` conflict (web 8.x changed those files) and need a rebase |
+| 7.2.7, stable-7.2 (the coming 7.2.8) | All apply |
+| 9.3.0 (rolling) | Most of the web patches and some of the server's conflict and need a rebase |
 
 **Optional sign-in with 2FA through Authelia (from 7.2.4-4).** OpenCloud's built-in sign-in has no two-factor authentication. oc-custom offers [Authelia](https://www.authelia.com/) (Apache-2.0) as an optional, tested companion ([`deploy/`](deploy/README.md)):
 - **Without Authelia nothing changes:** OpenCloud's built-in sign-in and its own "Change password" dialog.
