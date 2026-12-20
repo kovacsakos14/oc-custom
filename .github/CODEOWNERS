@@ -1,0 +1,5 @@
+# Every change needs the owner's review: the ruleset "main" requires a
+# review from a code owner, and only the owner is one. Automation accounts
+# (Claude's machine account, other apps) can open pull requests but can't
+# approve them.
+* @kovacsakos14
